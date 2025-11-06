@@ -1,0 +1,33 @@
+version: '3.8'
+services:
+  mongo:
+    image: mongo:6.0
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+
+  server:
+    build: ./server
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/collab-editor
+      - JWT_SECRET=devsecret
+      - GEMINI_API_KEY=
+      - CLIENT_URL=http://localhost:3000
+    ports:
+      - "4000:4000"
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  client:
+    build: ./client
+    ports:
+      - "3000:3000"
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
